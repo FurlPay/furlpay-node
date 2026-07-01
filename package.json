@@ -1,0 +1,46 @@
+{
+  "name": "@furlpay/furlpay-node",
+  "version": "0.1.0",
+  "description": "Official Furlpay server-side SDK for Node.js / TypeScript",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "typescript": "5.5.3",
+    "@types/node": "20.14.10"
+  },
+  "homepage": "https://github.com/FurlPay/furlpay-node#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FurlPay/furlpay-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FurlPay/furlpay-node/issues"
+  },
+  "author": "Furlpay <hello@furlpay.com>",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "furlpay",
+    "payments",
+    "stablecoin",
+    "usdc",
+    "webhooks",
+    "sdk",
+    "fintech"
+  ]
+}
