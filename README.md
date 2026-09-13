@@ -1,5 +1,9 @@
 # Furlpay Node.js SDK
 
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
+![Zero dependencies](https://img.shields.io/badge/Zero%20dependencies-4C1?style=flat-square)
+
 [![npm](https://img.shields.io/npm/v/%40furlpay%2Ffurlpay-node)](https://www.npmjs.com/package/@furlpay/furlpay-node)
 [![CI](https://github.com/FurlPay/furlpay-node/actions/workflows/ci.yml/badge.svg)](https://github.com/FurlPay/furlpay-node/actions)
 [![license](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
