@@ -5,7 +5,6 @@
 ![Zero dependencies](https://img.shields.io/badge/Zero%20dependencies-4C1?style=flat-square)
 
 [![npm](https://img.shields.io/npm/v/%40furlpay%2Ffurlpay-node)](https://www.npmjs.com/package/@furlpay/furlpay-node)
-[![CI](https://github.com/FurlPay/furlpay-node/actions/workflows/ci.yml/badge.svg)](https://github.com/FurlPay/furlpay-node/actions)
 [![license](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
 The official TypeScript/Node.js SDK for the [Furlpay](https://furlpay.com) API: stablecoin payments, global banking, virtual cards, cross-chain swaps, fractional investing, and compliance tooling — behind one typed client.
