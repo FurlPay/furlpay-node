@@ -8,6 +8,7 @@ export interface FurlpayOptions {
   apiKey: string;
   baseUrl?: string;
   fetchImpl?: typeof fetch;
+  maxRetries?: number;
 }
 
 /**
@@ -22,6 +23,7 @@ export class Furlpay {
   private apiKey: string;
   private baseUrl: string;
   private fetchImpl: typeof fetch;
+  private maxRetries: number;
 
   // Static access mirrors `Stripe.webhooks.constructEvent`.
   static webhooks = webhooks;
@@ -32,24 +34,33 @@ export class Furlpay {
     this.apiKey = opts.apiKey;
     this.baseUrl = opts.baseUrl ?? "https://api.furlpay.app";
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
+    this.maxRetries = opts.maxRetries ?? 2;
+    if (!Number.isInteger(this.maxRetries) || this.maxRetries < 0) throw new Error("Furlpay: maxRetries must be a non-negative integer");
     if (!this.fetchImpl) throw new Error("Furlpay: no fetch implementation available (Node 18+ required)");
   }
 
-  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const res = await this.fetchImpl(this.baseUrl + path, {
-      method,
-      headers: {
-        Authorization: `Bearer ${this.apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const text = await res.text();
-    const json = text ? JSON.parse(text) : {};
-    if (!res.ok) {
-      throw new FurlpayError(json.error || res.statusText, res.status, json);
+  private async request<T>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
+    // POSTs are only safe to retry when they carry an Idempotency-Key.
+    const retryable = method === "GET" || Boolean(headers["Idempotency-Key"]);
+    for (let attempt = 0; ; attempt++) {
+      const res = await this.fetchImpl(this.baseUrl + path, {
+        method,
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+          "Content-Type": "application/json",
+          ...headers,
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const text = await res.text();
+      const json = text ? JSON.parse(text) : {};
+      if (res.ok) return json as T;
+      const transient = res.status === 429 || res.status >= 500;
+      if (!retryable || !transient || attempt >= this.maxRetries) {
+        throw new FurlpayError(json.error || res.statusText, res.status, json);
+      }
+      await sleep(retryDelayMs(res.headers.get("Retry-After"), attempt));
     }
-    return json as T;
   }
 
   wallets = {
@@ -98,4 +109,18 @@ export class FurlpayError extends Error {
     this.statusCode = statusCode;
     this.raw = raw;
   }
+}
+
+function retryDelayMs(retryAfter: string | null, attempt: number): number {
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    const ms = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter) - Date.now();
+    if (Number.isFinite(ms)) return Math.min(Math.max(ms, 0), 30_000);
+  }
+  const base = Math.min(100 * 2 ** attempt, 5_000);
+  return base + Math.random() * base;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
